@@ -76,10 +76,21 @@ PORT=3000
 
 ## 📸 Dashboard Preview
 
-* **Genel Bakış (Overview)**: Real-time statistics of total messages, unique solvers, and active rules.
-* **Lider Tablosu (Leaderboard)**: See who is dominating the CTF and who got "First Blood" on specific challenges.
-* **Otomatik Duyurular (Announcements)**: Set custom announcement messages (`🎉 {user}, "{rule}" kuralını 1. olarak çözdü! 🥇`) and a target Discord channel ID.
-* **Otomatik Cevaplar (Rules Engine)**: Create, edit, and toggle active flags/responses.
+### Genel Bakış (Overview)
+![Overview](./assets/overview.png)
+Real-time statistics of total messages, unique solvers, and active rules.
+
+### Otomatik Duyurular (Announcements)
+![Announcements](./assets/announcements.png)
+Set custom announcement messages (`🎉 {user}, "{rule}" kuralını 1. olarak çözdü! 🥇`) and a target Discord channel ID.
+
+### Katılımcı Profilleri (User Profiles)
+![User Profiles](./assets/profile.png)
+Inspect participant profiles in the dashboard with 1:1 accurate Discord popout replicas.
+
+### Otomatik Cevaplar (Rules Engine)
+![Rules](./assets/rules.png)
+Create, edit, and toggle active flags/responses.
 
 ---
 
