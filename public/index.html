@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlagPulse — Dashboard</title>
+  <meta name="description" content="Automated CTF Flag Tracker & Discord Analytics Engine">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ─── Login Page ─── -->
+  <div id="login-page" class="login-container">
+    <div class="login-card">
+      <div class="logo">
+        <h1>🏁 FlagPulse</h1>
+        <p data-i18n="login_subtitle">Discord Bot Yönetim Paneli</p>
+      </div>
+      <div id="login-error" class="login-error"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label data-i18n="login_password_label">Şifre / Password</label>
+          <input type="password" id="login-password" placeholder="Dashboard password" required autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" data-i18n="login_button">Giriş Yap</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── Dashboard ─── -->
+  <div id="dashboard-page" class="app-layout" style="display:none;">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>🏁 FlagPulse</h2>
+        <span>CTF Tracker</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-page="overview">
+          <span class="icon">📊</span> <span data-i18n="nav_overview">Genel Bakış</span>
+        </a>
+        <a class="nav-item" data-page="leaderboard">
+          <span class="icon">🏆</span> <span data-i18n="nav_leaderboard">Lider Tablosu</span>
+        </a>
+        <a class="nav-item" data-page="announcements">
+          <span class="icon">📢</span> <span data-i18n="nav_announcements">Duyuru Ayarları</span>
+        </a>
+        <a class="nav-item" data-page="messages">
+          <span class="icon">💬</span> <span data-i18n="nav_messages">Mesaj Logları</span>
+        </a>
+        <a class="nav-item" data-page="rules">
+          <span class="icon">⚙️</span> <span data-i18n="nav_rules">Otomatik Cevaplar</span>
+        </a>
+        <a class="nav-item" data-page="users">
+          <span class="icon">👥</span> <span data-i18n="nav_users">Katılımcı Profilleri</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer" style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="lang-btn" style="flex:1;">🌐 EN</button>
+        <button class="btn btn-secondary btn-sm" id="logout-btn" style="flex:2;">
+          🚪 <span data-i18n="logout">Çıkış Yap</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Overview -->
+      <section id="page-overview" class="page-section active">
+        <div class="page-header">
+          <div>
+            <h1 data-i18n="page_overview_title">Genel Bakış</h1>
+            <p data-i18n="page_overview_desc">CTF bot aktivitesi ve canlı istatistikler</p>
+          </div>
+        </div>
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="data-table-container">
+          <div class="table-header">
+            <h3 data-i18n="recent_users_title">Son Aktif Katılımcılar (Profil için tıklayın)</h3>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_participant">Katılımcı</th>
+                <th data-i18n="th_total_msg">Toplam Mesaj</th>
+                <th data-i18n="th_last_msg">Son Mesaj</th>
+              </tr>
+            </thead>
+            <tbody id="recent-users-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Leaderboard -->
+      <section id="page-leaderboard" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 data-i18n="page_leaderboard_title">🏆 Lider Tablosu</h1>
+            <p data-i18n="page_leaderboard_desc">En hızlı çözenler ve kural bazlı sıralama</p>
+          </div>
+        </div>
+
+        <!-- Top Solvers Podium -->
+        <h2 style="font-size:18px; margin-bottom:16px; color:#fff;" data-i18n="podium_title">🏅 En Çok Flag Çözenler</h2>
+        <div class="leaderboard-podium" id="leaderboard-podium"></div>
+
+        <!-- Per-Rule Leaderboards -->
+        <h2 style="font-size:18px; margin-top:32px; margin-bottom:16px; color:#fff;" data-i18n="rule_solvers_title">Kural / Flag Bazlı Çözenler (Sıralama: 1., 2., 3...)</h2>
+        <div id="rule-leaderboards-container"></div>
+      </section>
+
+      <!-- Announcements Settings -->
+      <section id="page-announcements" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 data-i18n="page_announcements_title">📢 Otomatik Duyuru Ayarları</h1>
+            <p data-i18n="page_announcements_desc">Bir kuralı 1., 2. ve 3. olarak çözenler için Discord kanalına otomatik mesaj atılmasını sağlayın</p>
+          </div>
+        </div>
+
+        <div class="data-table-container" style="padding: 24px; max-width: 720px;">
+          <form id="announcement-form">
+            <div class="form-group">
+              <label data-i18n="label_channel_id">Discord Duyuru Kanal ID</label>
+              <input type="text" id="setting-channel-id" placeholder="123456789012345678">
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" data-i18n="desc_channel_id">
+                Botun erişimi ve mesaj gönderme izni olduğu bir kanalın ID'sini girin.
+              </div>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--discord-border); margin:20px 0;">
+
+            <!-- 1st Place Announcement -->
+            <div class="form-group">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <label style="margin:0;" data-i18n="label_first_place">🥇 1. Çözen Duyurusu (First Solver)</label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="setting-first-enabled" style="width:auto;"> <span data-i18n="active">Aktif</span>
+                </label>
+              </div>
+              <input type="text" id="setting-first-msg">
+            </div>
+
+            <!-- 2nd Place Announcement -->
+            <div class="form-group">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <label style="margin:0;" data-i18n="label_second_place">🥈 2. Çözen Duyurusu</label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="setting-second-enabled" style="width:auto;"> <span data-i18n="active">Aktif</span>
+                </label>
+              </div>
+              <input type="text" id="setting-second-msg">
+            </div>
+
+            <!-- 3rd Place Announcement -->
+            <div class="form-group">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <label style="margin:0;" data-i18n="label_third_place">🥉 3. Çözen Duyurusu</label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="setting-third-enabled" style="width:auto;"> <span data-i18n="active">Aktif</span>
+                </label>
+              </div>
+              <input type="text" id="setting-third-msg">
+            </div>
+
+            <div style="font-size:12px; background:#111214; padding:12px; border-radius:8px; border:1px solid var(--discord-border); margin-bottom:20px;">
+              <strong data-i18n="available_vars">Kullanılabilir Şablon Değişkenleri:</strong><br>
+              <code>{user}</code>: <span data-i18n="var_user">Kullanıcı etiketleme</span><br>
+              <code>{username}</code>: <span data-i18n="var_username">Kullanıcı adı</span><br>
+              <code>{rule}</code>: <span data-i18n="var_rule">Çözülen kural / flag tetikleyicisi</span><br>
+              <code>{rank}</code>: <span data-i18n="var_rank">Sıralama numarası (1., 2., 3.)</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">💾 <span data-i18n="btn_save_settings">Ayarları Kaydet</span></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Messages -->
+      <section id="page-messages" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 data-i18n="page_messages_title">Mesaj Logları</h1>
+            <p data-i18n="page_messages_desc">Bota gönderilen tüm DM cevapları</p>
+          </div>
+        </div>
+        <div class="data-table-container">
+          <div class="table-header">
+            <h3 data-i18n="msg_history">Mesaj Geçmişi</h3>
+            <input type="text" class="search-input" id="message-search" placeholder="🔍 Mesaj veya kullanıcı ara...">
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_user">Kullanıcı</th>
+                <th data-i18n="th_message">Mesaj</th>
+                <th data-i18n="th_bot_reply">Bot Cevabı</th>
+                <th data-i18n="th_status">Durum</th>
+                <th data-i18n="th_date">Tarih</th>
+              </tr>
+            </thead>
+            <tbody id="messages-table"></tbody>
+          </table>
+          <div style="padding:16px 24px; display:flex; justify-content:center; gap:8px;" id="messages-pagination"></div>
+        </div>
+      </section>
+
+      <!-- Rules -->
+      <section id="page-rules" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 data-i18n="page_rules_title">Otomatik Cevap Kuralları</h1>
+            <p data-i18n="page_rules_desc">CTF flag ve genel cevap kurallarını buradan yönetin</p>
+          </div>
+          <button class="btn btn-primary" id="add-rule-btn">+ <span data-i18n="btn_add_rule">Yeni Kural Ekle</span></button>
+        </div>
+        <div class="rules-grid" id="rules-grid"></div>
+        <div id="rules-empty" class="empty-state" style="display:none;">
+          <div class="icon">📝</div>
+          <h3 data-i18n="empty_rules">Henüz cevap kuralı yok</h3>
+          <p data-i18n="empty_rules_desc">Yeni bir otomatik cevap kuralı ekleyin</p>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="page-users" class="page-section">
+        <div class="page-header">
+          <div>
+            <h1 data-i18n="page_users_title">Katılımcı Profilleri</h1>
+            <p data-i18n="page_users_desc">Discord profil kartı detayları ile tüm oyuncular</p>
+          </div>
+        </div>
+        <div class="users-grid" id="users-grid"></div>
+        <div id="users-empty" class="empty-state" style="display:none;">
+          <div class="icon">👥</div>
+          <h3 data-i18n="empty_users">Henüz mesaj atan kullanıcı yok</h3>
+          <p data-i18n="empty_users_desc">Bota DM gönderen katılımcılar burada görünecek</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Rule Modal -->
+  <div class="modal-overlay" id="rule-modal">
+    <div class="modal">
+      <h2 id="rule-modal-title" data-i18n="modal_add_rule">Yeni Kural Ekle</h2>
+      <form id="rule-form">
+        <input type="hidden" id="rule-id">
+        <div class="form-group">
+          <label data-i18n="label_trigger">Tetikleyici Metin (Örn: flag{...} veya A)</label>
+          <input type="text" id="rule-trigger" required>
+        </div>
+        <div class="form-group">
+          <label data-i18n="label_match_type">Eşleşme Türü</label>
+          <select id="rule-match-type">
+            <option value="exact" data-i18n="match_exact">Tam Eşleşme (Exact)</option>
+            <option value="contains" data-i18n="match_contains">İçeriyorsa (Contains)</option>
+            <option value="startswith" data-i18n="match_startswith">Başlıyorsa (StartsWith)</option>
+            <option value="regex" data-i18n="match_regex">Regex (Düzenli İfade)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="label_response">Botun Vereceği Cevap</label>
+          <textarea id="rule-response" required></textarea>
+        </div>
+        <div class="form-group">
+          <label data-i18n="label_specific_user">Belirli Kullanıcı ID (Opsiyonel)</label>
+          <input type="text" id="rule-user-id">
+        </div>
+        <div class="form-group">
+          <label data-i18n="label_specific_user_name">Kullanıcı Adı Notu (Opsiyonel)</label>
+          <input type="text" id="rule-user-name">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancel-rule-btn" data-i18n="btn_cancel">İptal</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_save">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── AUTHENTIC DISCORD USER PROFILE MODAL ─── -->
+  <div class="modal-overlay" id="discord-profile-modal-overlay">
+    <div class="modal discord-profile-modal">
+
+      <!-- Banner -->
+      <div class="discord-profile-banner" id="prof-banner"></div>
+
+      <!-- Header with Avatar & Identity -->
+      <div class="discord-profile-header">
+        <div class="discord-avatar-wrapper">
+          <img class="discord-avatar-img" id="prof-avatar" src="" alt="Avatar">
+          <div class="discord-status-dot" id="prof-status-dot">🌙</div>
+        </div>
+        <div class="discord-status-bubble" id="prof-status-bubble">
+          "FlagPulse Player"
+        </div>
+        <div class="discord-user-identity">
+          <div class="discord-display-name" id="prof-display-name">Loading...</div>
+          <div class="discord-username-tag" id="prof-username">
+            <span id="prof-handle">@username</span> • <span id="prof-id">00000000</span>
+          </div>
+          <div class="discord-badges" id="prof-badges">
+            <span class="discord-badge-pill">🛡️ CTF Player</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body / Bio & Stats -->
+      <div class="discord-profile-body">
+        <div class="discord-info-row">
+          <span class="discord-info-label" data-i18n="prof_member_since">Şu Tarihten Beri Üye:</span>
+          <span class="discord-info-value" id="prof-created-at">-</span>
+        </div>
+
+        <div class="discord-info-row">
+          <span class="discord-info-label" data-i18n="prof_stats">Çözülen Flag / Cevap:</span>
+          <span class="discord-info-value" id="prof-msg-stats">0 Mesaj / 0 Eşleşen Flag</span>
+        </div>
+
+        <!-- Messages log history inside profile -->
+        <div style="margin-top:14px;">
+          <div class="discord-section-title" data-i18n="prof_history_title">GÖNDERDİĞİ CTF CEVAPLARI</div>
+          <div class="discord-user-messages-list" id="prof-msg-list"></div>
+        </div>
+      </div>
+
+      <!-- Modal Close Button -->
+      <div style="padding: 0 16px 16px 16px; text-align: right;">
+        <button type="button" class="btn btn-secondary btn-sm" id="close-discord-profile-btn" data-i18n="btn_close">Kapat</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
