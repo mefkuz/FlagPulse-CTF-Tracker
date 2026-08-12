@@ -27,25 +27,25 @@ FlagPulse is a powerful, professional Discord Bot and Dashboard solution designe
 We provide an interactive installer script to make setup incredibly easy!
 
 1. **Clone the repository:**
-   \`\`\`bash
+   ```bash
    git clone https://github.com/YOUR_USERNAME/flagpulse-ctf-tracker.git
    cd flagpulse-ctf-tracker
-   \`\`\`
+   ```
 
 2. **Run the Installer:**
-   \`\`\`bash
+   ```bash
    chmod +x install.sh
    ./install.sh
-   \`\`\`
+   ```
    *This will install npm dependencies and launch the interactive setup wizard where you can set your Discord Bot Token, Client ID, and Dashboard Password.*
 
 3. **Start the Application:**
-   \`\`\`bash
+   ```bash
    npm start
-   \`\`\`
+   ```
 
 4. **Open the Dashboard:**
-   Head over to \`http://localhost:3000\` in your browser!
+   Head over to `http://localhost:3000` in your browser!
 
 ---
 
@@ -66,11 +66,11 @@ For the bot to function correctly, you must configure it in the [Discord Develop
 
 If you prefer setting things up manually, create a `.env` file in the root directory:
 
-\`\`\`env
+```env
 DISCORD_TOKEN=your_discord_bot_token_here
 DASHBOARD_PASSWORD=your_secure_password_here
 PORT=3000
-\`\`\`
+```
 
 ---
 
